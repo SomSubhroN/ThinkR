@@ -1,9 +1,20 @@
 # ThinkR
 
-Connects companies with students and faculty: profiles, opportunity listings, explained matching,
-application tracking, and drafting of academic proposals from informal problem descriptions.
+ThinkR connects companies, students and faculty through explained AI matching, project listings,
+application tracking and automatic proposal drafts.
 
-**Team:** Som Subhro Nath (Lead), Subhranil Paul (Tester and Debug), Suvrodeep Das.
+## About
+
+Companies often have real problems but don't know who in academia can solve them, while students
+and faculty struggle to find relevant opportunities. ThinkR brings them together in one platform.
+
+Companies can post internships and projects, or describe a problem informally and receive a draft
+proposal with objectives, deliverables and required expertise. The draft also points out missing
+details and information that appears confidential. Students and faculty get ranked recommendations
+with their matching skills and gaps. Both sides can apply or invite, exchange messages and track
+progress.
+
+**Team:** Som Subhro Nath (Lead), Subhranil Paul (Tester and Debug) and Suvrodeep Das.
 
 **Stack:** React, FastAPI, Postgres (SQLite locally), open models on Cloudflare Workers AI
 (Ollama locally).
