@@ -22,7 +22,10 @@ def api(tmp_path_factory):
         port = s.getsockname()[1]
     # Point Ollama at a dead port so the fallbacks are tested predictably.
     env = {**os.environ, "DB_PATH": str(tmp_path_factory.mktemp("db") / "t.db"),
-           "OLLAMA_URL": "http://127.0.0.1:1", "SEED_DEMO": "1"}
+           "OLLAMA_URL": "http://127.0.0.1:1", "SEED_DEMO": "1",
+           # Never let tests touch a real database or AI account from a local .env file.
+           "DATABASE_URL": os.getenv("TEST_DATABASE_URL", ""),
+           "CLOUDFLARE_ACCOUNT_ID": "", "CLOUDFLARE_API_TOKEN": ""}
     server = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port)],
                               cwd=BACKEND, env=env)
 
