@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS opportunities (
   id INTEGER PRIMARY KEY,
   owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   kind TEXT NOT NULL CHECK (kind IN ('internship','project','research','training')),
-  audience TEXT NOT NULL CHECK (audience IN ('student','faculty','any')),
+  audience TEXT NOT NULL CHECK (audience IN ('student','faculty','company','any')),
   title TEXT NOT NULL,
   description TEXT NOT NULL,
   required_skills TEXT NOT NULL DEFAULT '[]',
@@ -133,6 +133,13 @@ def init() -> None:
         for statement in schema.split(";"):
             if statement.strip():
                 conn.execute(statement)
+        if DATABASE_URL:  # databases created before companies could be an audience
+            row = conn.execute("SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint "
+                               "WHERE conname = 'opportunities_audience_check'").fetchone()
+            if row and "company" not in row["d"]:
+                conn.execute("ALTER TABLE opportunities DROP CONSTRAINT opportunities_audience_check, "
+                             "ADD CONSTRAINT opportunities_audience_check "
+                             "CHECK (audience IN ('student','faculty','company','any'))")
 
 
 def row_dict(row) -> dict:

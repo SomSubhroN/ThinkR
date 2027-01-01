@@ -113,11 +113,13 @@ def score(user: dict, opp: dict, semantic: float) -> dict:
 
 
 def eligible(user: dict, opp: dict) -> bool:
-    return user["role"] != "company" and opp["audience"] in ("any", user["role"])
+    if user["role"] == "company":  # companies only apply to listings aimed at them
+        return opp["audience"] == "company"
+    return opp["audience"] in ("any", user["role"])
 
 
 def rank_opportunities(user: dict, opps: list):
-    opps = [o for o in opps if eligible(user, o)]
+    opps = [o for o in opps if eligible(user, o) and o["owner_id"] != user["id"]]
     sims, method = similarities(profile_text(user), [opportunity_text(o) for o in opps])
     ranked = [{**o, "match": score(user, o, s)} for o, s in zip(opps, sims)]
     return sorted(ranked, key=lambda o: -o["match"]["score"]), method

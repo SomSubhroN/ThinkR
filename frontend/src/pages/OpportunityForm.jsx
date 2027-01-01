@@ -27,7 +27,7 @@ export default function OpportunityForm({ initial = {}, onDone }) {
           <option value="research">Sponsored research</option><option value="training">Skill development</option>
         </select></Field>
         <Field label="Open to"><select value={form.audience} onChange={set("audience")}>
-          <option value="any">Students and faculty</option><option value="student">Students</option><option value="faculty">Faculty</option>
+          <option value="any">Students and faculty</option><option value="student">Students</option><option value="faculty">Faculty</option><option value="company">Companies</option>
         </select></Field>
         <Field label="Required skills (comma separated)"><input value={form.required_skills} onChange={set("required_skills")} /></Field>
         <Field label="Preferred skills"><input value={form.preferred_skills} onChange={set("preferred_skills")} /></Field>

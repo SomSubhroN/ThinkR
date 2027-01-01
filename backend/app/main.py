@@ -48,7 +48,7 @@ class Profile(BaseModel):
 
 class Opportunity(BaseModel):
     kind: Literal["internship", "project", "research", "training"]
-    audience: Literal["student", "faculty", "any"] = "any"
+    audience: Literal["student", "faculty", "company", "any"] = "any"
     title: str = Field(min_length=3, max_length=160)
     description: str = Field(min_length=10, max_length=6000)
     required_skills: List[str] = Field(default_factory=list, max_length=20)
@@ -227,8 +227,8 @@ def candidates(opp_id: int, user: dict = Depends(auth.current_user)):
     with db.connect() as conn:
         opp = get_opportunity(conn, opp_id)
         require_owner(opp, user)
-        rows = conn.execute("SELECT * FROM users WHERE role != 'company' AND id != ? "
-                            "AND skills != '[]'", (user["id"],)).fetchall()
+        rows = conn.execute("SELECT * FROM users WHERE id != ? AND (skills != '[]' "
+                            "OR role = 'company')", (user["id"],)).fetchall()
     ranked, method = matching.rank_candidates(opp, [db.row_dict(r) for r in rows])
     return {"method": method, "items": [public_profile(u) for u in ranked[:10]]}
 
@@ -356,6 +356,7 @@ def draft_proposal(body: Problem, user: dict = Depends(auth.current_user)):
 db.init()
 if os.getenv("SEED_DEMO", "1") == "1":
     seed.run()
+    seed.add_company_listing()
 
 # The built React app, served by the same service (registered after the API routes).
 DIST = Path(os.getenv("STATIC_DIR", Path(__file__).resolve().parents[2] / "frontend" / "dist"))

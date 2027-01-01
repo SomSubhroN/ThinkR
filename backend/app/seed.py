@@ -25,6 +25,25 @@ OPPORTUNITIES = [
 ]
 
 
+FOR_COMPANIES = ("Industry partner wanted: visual inspection lab",
+                 "Our lab offers computer vision expertise and seeks a manufacturer to share "
+                 "production images and co-develop an inspection prototype.")
+
+
+def add_company_listing() -> None:
+    """Runs on every start, so databases seeded earlier get this demo listing too."""
+    with db.connect(write=True) as conn:
+        owner = conn.execute("SELECT id FROM users WHERE email = ?", ("faculty@demo.in",)).fetchone()
+        if not owner or conn.execute("SELECT 1 FROM opportunities WHERE title = ?",
+                                     (FOR_COMPANIES[0],)).fetchone():
+            return
+        conn.execute(
+            "INSERT INTO opportunities (owner_id,kind,audience,title,description,required_skills,"
+            "preferred_skills,location,compensation) VALUES (?,?,?,?,?,?,?,?,?)",
+            (owner["id"], "research", "company", *FOR_COMPANIES, json.dumps([]),
+             json.dumps(["Quality control"]), "Hybrid", "Co-funded research"))
+
+
 def run() -> None:
     with db.connect(write=True) as conn:
         if conn.execute("SELECT 1 FROM users LIMIT 1").fetchone():

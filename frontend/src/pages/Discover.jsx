@@ -9,7 +9,8 @@ function Card({ item, user }) {
   const [sent, setSent] = useState(false);
   const { busy, error, run } = useAction();
   const match = item.match;
-  const canApply = user.role !== "company" && item.owner_id !== user.id && ["any", user.role].includes(item.audience);
+  const open = user.role === "company" ? ["company"] : ["any", user.role];
+  const canApply = item.owner_id !== user.id && open.includes(item.audience);
 
   return (
     <article className="card">
@@ -46,7 +47,7 @@ function Card({ item, user }) {
 }
 
 export default function Discover({ user }) {
-  const [tab, setTab] = useState(user.role === "company" ? "all" : "recommended");
+  const [tab, setTab] = useState("recommended");
   const [q, setQ] = useState("");
   const [kind, setKind] = useState("");
   const { data, error } = useLoad(
@@ -57,12 +58,20 @@ export default function Discover({ user }) {
   return (
     <>
       <h2>Opportunities</h2>
-      {user.role !== "company" && (
-        <div className="tabs">
-          <button className={tab === "recommended" ? "" : "ghost"} onClick={() => setTab("recommended")}>Recommended for you</button>
-          <button className={tab === "all" ? "" : "ghost"} onClick={() => setTab("all")}>Browse all</button>
+      {user.role === "company" && (
+        <div className="card">
+          <b>What you can do</b>
+          <p>Apply below to partnerships that faculty offer to companies, or:</p>
+          <div className="actions">
+            <a href="#posted">Post a listing and invite candidates</a>
+            <a href="#proposal">Draft a proposal from a problem</a>
+          </div>
         </div>
       )}
+      <div className="tabs">
+        <button className={tab === "recommended" ? "" : "ghost"} onClick={() => setTab("recommended")}>Recommended for you</button>
+        <button className={tab === "all" ? "" : "ghost"} onClick={() => setTab("all")}>Browse all</button>
+      </div>
       {tab === "all" && (
         <div className="filters">
           <input aria-label="Search" placeholder="Search skills, titles, organisations" value={q} onChange={(e) => setQ(e.target.value)} />

@@ -114,3 +114,11 @@ def test_proposal_flags_and_masks(api):
     listing = {"kind": "project", "title": "Inspection", "description": note}
     assert api("POST", "/opportunities", listing, company)[0] == 422
     assert api("POST", "/proposals", {"text": note}, login(api, "student@demo.in"))[0] == 403
+
+
+def test_company_can_apply_to_partnership(api):
+    company = login(api, "company@demo.in")
+    items = api("GET", "/recommendations", token=company)[1]["items"]
+    assert items and all(i["audience"] == "company" for i in items)
+    assert api("POST", f"/opportunities/{items[0]['id']}/apply", {"note": "Keen"}, company)[0] == 200
+    assert api("POST", "/opportunities/2/apply", {"note": ""}, company)[0] == 403
