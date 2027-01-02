@@ -1,68 +1,582 @@
 # ThinkR
 
-ThinkR connects companies, students and faculty through explained AI matching, project listings,
-application tracking and automatic proposal drafts.
+## Connecting skills, ideas, and opportunities.
 
-## About
+ThinkR is an AI-powered opportunity discovery and collaboration platform connecting students, faculty, and companies through hybrid skill-based and semantic matching, AI-assisted proposal generation, and structured engagement management.
 
-Companies often have real problems but don't know who in academia can solve them, while students
-and faculty struggle to find relevant opportunities. ThinkR brings them together in one platform.
+The platform aims to make academic and industry collaboration more accessible, relevant, and organised.
 
-Companies can post internships and projects, or describe a problem informally and receive a draft
-proposal with objectives, deliverables and required expertise. The draft also points out missing
-details and information that appears confidential. Students and faculty get ranked recommendations
-with their matching skills and gaps. Both sides can apply or invite, exchange messages and track
-progress.
+⸻
 
-**Team:** Som Subhro Nath (Lead), Subhranil Paul (Tester and Debug) and Suvrodeep Das.
+# Overview
 
-**Stack:** React, FastAPI, Postgres (SQLite locally), open models on Cloudflare Workers AI
-(Ollama locally).
+Traditional opportunity discovery platforms often rely on keyword searches and fragmented application processes. ThinkR approaches this problem through a hybrid intelligence model that evaluates both the semantic meaning of user profiles and the skills required by opportunities.
 
-## Deploy free (use a computer, about 4 steps)
+ThinkR provides a common ecosystem where:
 
-1. **GitHub**: create a repository and upload everything in this folder (`Dockerfile` and
-   `render.yaml` must be at the top level).
-2. **Neon** (neon.com): create a project, then copy its connection string. Pick a region near
-   the one you will use on Render.
-3. **Cloudflare** (dash.cloudflare.com): open *Workers AI*, choose the REST API option, and copy
-   your **Account ID** and create a **Workers AI API token**.
-4. **Render** (render.com): *New > Blueprint*, select the repository. When asked, enter
-   `DATABASE_URL`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, then apply.
+* Students discover internships, research projects, training programmes, and other opportunities.
+* Faculty members publish academic and research opportunities, discover candidates, and manage collaborations.
+* Companies publish opportunities, explore academic partnerships, and generate structured proposals using AI.
 
-When the build finishes, open `https://<your-app>.onrender.com/api/health?deep=1`.
-Both `embedding` and `chat` should say `working`; otherwise the message says what failed.
-Never commit keys to GitHub or share them in chat.
+The objective is to bridge the gap between academic capabilities and industry requirements.
 
-## Demo accounts (password `demo1234`)
+⸻
 
-`company@demo.in`, `faculty@demo.in`, `student@demo.in` (also `energy@`, `iot@`, `dev@`, `ece@demo.in`).
+# Key Features
 
-These are public once the site is online, so anyone can use them. Keep all data fictional.
-Set `SEED_DEMO=0` before first start to skip them.
+## 1. Role-Based Ecosystem
 
-## Before presenting
+ThinkR supports three primary user categories.
 
-Render's free service sleeps when idle, so open the site a couple of minutes early.
+Role	Capabilities
+Student	Profile management, opportunity discovery, applications, engagement tracking
+Faculty	Opportunity publication, candidate discovery, invitations, engagement management
+Company	Opportunity publication, AI proposal generation, candidate discovery, partnership applications
 
-## Run locally
+## 2. Hybrid AI Matching Engine
 
-    cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload
-    cd frontend && npm install && npm run dev      # second terminal, http://localhost:5173
+ThinkR uses a hybrid matching algorithm combining semantic similarity and skill-based compatibility.
 
-Without Cloudflare variables the app uses Ollama (`ollama pull llama3.2:3b nomic-embed-text`
-one at a time), and without Ollama it falls back to keyword matching and templates.
+Instead of relying exclusively on keyword matching, the system transforms profile and opportunity descriptions into embedding vectors and evaluates their semantic relationship.
 
-## Tests
+The scoring mechanism considers three components:
 
-    cd backend && pytest
+* Semantic similarity
+* Required skill overlap
+* Preferred skill overlap
 
-## How matching works
+Current matching formula:
 
-Required skills 55%, meaning similarity 30%, preferred skills 15%. Criteria a listing leaves
-empty are dropped and the rest re-weighted.
+[
+M = 0.30S + 0.55R + 0.15P
+]
 
-## Known limits
+Where:
 
-Confidential-text checks are pattern and model based and can miss things. No email verification,
-password reset, file uploads or organisation verification. Rate limits are per server instance.
+Variable	Meaning	Weight
+S	Semantic similarity	30%
+R	Required skill overlap	55%
+P	Preferred skill overlap	15%
+
+The final matching score is calculated by deterministic backend logic rather than being directly generated by an LLM.
+
+Additional matching capabilities include:
+
+* Skill alias normalisation.
+* Matched skill identification.
+* Missing required and preferred skill identification.
+* Semantic similarity evaluation.
+* Candidate and opportunity ranking.
+* Embedding caching to reduce repeated inference calls.
+
+Fallback mechanism: When the embedding service is unavailable, the matching engine can fall back to a keyword-based cosine similarity approach.
+
+Note: Matching scores are heuristic compatibility indicators, not calibrated probabilities of success.
+
+## 3. AI-Assisted Proposal Generation
+
+ThinkR includes an AI-powered proposal assistant designed to help companies convert initial problem statements into structured collaboration proposals.
+
+The workflow includes:
+
+1. Input of a problem statement.
+2. Detection of potentially confidential information.
+3. Redaction of detected sensitive content.
+4. Structured AI-assisted proposal generation.
+5. Identification of missing information.
+6. Human review and editing before publication.
+
+Generated proposals can contain:
+
+* Background
+* Objectives
+* Deliverables
+* Required expertise
+* Relevant skills
+* Open questions
+
+The system also identifies potentially missing information relating to timelines, budgets, data access, measurable outcomes, intellectual property, and technical constraints.
+
+Privacy consideration: Automated screening and redaction are safeguards, not guarantees. Users should not submit passwords, private credentials, or highly sensitive proprietary information.
+
+## 4. Candidate Discovery
+
+Opportunity owners can discover potentially suitable candidates using profile information and opportunity requirements.
+
+Candidate discovery provides:
+
+* Compatibility scores.
+* Matched skills.
+* Missing skills.
+* Candidate invitations.
+* AI-assisted match explanations.
+
+## 5. Engagement Management
+
+ThinkR provides a structured application and collaboration lifecycle.
+
+The current engagement workflow supports transitions such as:
+
+Submitted
+    |
+    v
+Under Review
+    |
+    v
+Shortlisted
+    |
+    v
+Accepted
+    |
+    v
+In Progress
+    |
+    v
+Completed
+
+The system also supports rejection, withdrawal, and invitation acceptance or decline, subject to role-specific transition rules.
+
+Each engagement maintains an event timeline containing status changes and notes.
+
+Contact information is restricted until the engagement reaches an eligible stage.
+
+The current event-based communication system records notes and updates; it is not a real-time messaging service.
+
+## 6. Profile Management
+
+Users can maintain professional profiles containing:
+
+* Name
+* Organisation
+* Professional headline
+* Biography
+* Skills and areas of expertise
+
+These details contribute to opportunity discovery and compatibility evaluation.
+
+⸻
+
+# System Architecture
+
+ThinkR follows a client-server architecture in which the React frontend communicates with the FastAPI backend through REST APIs.
+
+                     USERS
+                       |
+                       v
+              +------------------+
+              |  React Frontend  |
+              |                  |
+              | Discover         |
+              | Profile          |
+              | Proposal         |
+              | Engagements      |
+              +--------+---------+
+                       |
+                       | REST API
+                       |
+                       v
+              +------------------+
+              |  FastAPI Backend |
+              |                  |
+              | Authentication   |
+              | Authorisation    |
+              | Matching Engine  |
+              | Proposal Engine  |
+              | Engagement Logic |
+              +--------+---------+
+                       |
+              +--------+---------+
+              |                  |
+              v                  v
+       +-------------+    +----------------+
+       | PostgreSQL  |    | Cloudflare     |
+       | / SQLite    |    | Workers AI     |
+       |             |    |                |
+       | Users       |    | Embeddings     |
+       | Opportunities|   | Text Generation|
+       | Applications|    +----------------+
+       | Events      |
+       | Proposals   |
+       | Embeddings  |
+       +-------------+
+
+# Technology Stack
+
+Component	Technology
+Frontend	React
+Backend	Python, FastAPI
+Database	PostgreSQL / SQLite
+Production Database	Neon PostgreSQL
+AI Inference	Cloudflare Workers AI
+Local AI Runtime	Ollama
+Embedding Models	BGE / Nomic
+Containerisation	Docker
+Deployment	Render
+API Communication	HTTP / REST
+
+AI Model Configuration
+
+The application supports the following default model configurations:
+
+Purpose	Cloudflare Workers AI	Local Ollama
+Text Generation	@cf/meta/llama-3.3-70b-instruct-fp8-fast	llama3.2:3b
+Embeddings	@cf/baai/bge-base-en-v1.5	nomic-embed-text
+
+The AI provider and model configuration can be controlled through environment variables.
+
+⸻
+
+## Matching Engine: Technical Workflow
+
+The matching pipeline follows a structured process:
+
+User Profile / Opportunity
+           |
+           v
+     Text Construction
+           |
+           v
+    Skill Normalisation
+           |
+           v
+    Embedding Generation
+           |
+           v
+   Semantic Similarity
+           |
+           v
+    Skill Compatibility
+           |
+           v
+     Weighted Scoring
+           |
+           v
+   Eligibility Filtering
+           |
+           v
+       Ranking
+
+## The backend:
+
+1. Constructs profile and opportunity representations.
+2. Normalises skill names and aliases.
+3. Generates or retrieves cached embeddings.
+4. Calculates cosine similarity.
+5. Evaluates required and preferred skill overlap.
+6. Combines the components using the weighted scoring formula.
+7. Filters results according to role and audience eligibility.
+8. Returns ranked results.
+
+The semantic similarity component uses a heuristic transformation of cosine similarity. It should not be interpreted as a probability or a verified measure of real-world suitability.
+
+The LLM can assist with explanations and learning recommendations, but the numerical score is calculated by the matching module.
+
+⸻
+
+# Database Structure
+
+ThinkR uses the following primary database tables:
+
+Table	Purpose
+users	User accounts, roles, profiles, and skills
+sessions	Hashed session tokens and expiry information
+opportunities	Opportunity listings and requirements
+applications	Applications, invitations, and engagement status
+events	Engagement history, status changes, and notes
+proposals	Generated proposal drafts and source text
+embeddings	Cached embedding vectors
+
+PostgreSQL is used in production, while SQLite is supported for local development.
+
+⸻
+
+# Project Structure
+
+ThinkR/
+│
+├── backend/
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── auth.py
+│   │   ├── db.py
+│   │   ├── llm.py
+│   │   ├── matching.py
+│   │   ├── proposals.py
+│   │   └── seed.py
+│   │
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   ├── api.js
+│   │   ├── App.jsx
+│   │   └── ...
+│   │
+│   └── package.json
+│
+├── Dockerfile
+├── render.yaml
+├── LICENSE
+└── README.md
+
+⸻
+
+# Installation and Local Development
+
+## Prerequisites
+
+### Ensure that the following tools are installed:
+
+* Python 3.13
+* Node.js 22
+* npm
+* Git
+* Docker (optional)
+
+### 1. Clone the repository
+
+git clone https://github.com/SomSubhroN/ThinkR.git
+cd ThinkR
+
+### 2. Configure environment variables
+
+Create a local environment file at backend/.env.local.
+
+DATABASE_URL=
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_API_TOKEN=
+SEED_DEMO=1
+
+For local SQLite development, leave DATABASE_URL empty.
+
+For hosted AI inference, configure the Cloudflare account ID and API token.
+
+Alternatively, configure Ollama locally and install the required models.
+
+Never commit API tokens, database credentials, passwords, or environment files to the repository.
+
+### 3. Install backend dependencies
+
+cd backend
+python -m venv .venv
+
+Activate the virtual environment.
+
+Windows PowerShell:
+
+.venv\Scripts\Activate.ps1
+
+macOS / Linux:
+
+source .venv/bin/activate
+
+Install dependencies:
+
+pip install -r requirements.txt
+
+Start the backend:
+
+uvicorn app.main:app --reload
+
+Backend URL:
+
+http://127.0.0.1:8000
+
+### 4. Start the frontend
+
+Open another terminal:
+
+cd frontend
+npm install
+npm run dev
+
+The frontend development server will display its local address in the terminal.
+
+Ensure the frontend development configuration forwards /api requests to the backend.
+
+### 5. Docker deployment
+
+Build the Docker image:
+
+docker build -t thinkr .
+
+Run the container:
+
+docker run -p 8000:8000 \
+  -e DATABASE_URL="YOUR_DATABASE_URL" \
+  -e CLOUDFLARE_ACCOUNT_ID="YOUR_ACCOUNT_ID" \
+  -e CLOUDFLARE_API_TOKEN="YOUR_API_TOKEN" \
+  thinkr
+
+Access the application:
+
+http://localhost:8000
+
+⸻
+
+# API Overview
+
+The backend exposes REST endpoints under /api.
+
+Endpoint	Method	Description
+/api/health	GET	Application and AI health status
+/api/auth/register	POST	Register a user
+/api/auth/login	POST	Authenticate a user
+/api/me	GET	Retrieve current user
+/api/me	PUT	Update user profile
+/api/opportunities	GET	Browse opportunities
+/api/opportunities	POST	Create an opportunity
+/api/my/opportunities	GET	Retrieve owned opportunities
+/api/recommendations	GET	Retrieve personalised recommendations
+/api/opportunities/{id}/candidates	GET	Discover candidates
+/api/opportunities/{id}/explain	GET	Generate match explanation
+/api/opportunities/{id}/apply	POST	Apply to an opportunity
+/api/opportunities/{id}/invite	POST	Invite a candidate
+/api/applications	GET	Retrieve engagements
+/api/applications/{id}/update	POST	Update engagement status or add a note
+/api/proposals	POST	Generate an AI-assisted proposal
+
+Interactive API documentation is available through FastAPI:
+
+http://localhost:8000/docs
+
+⸻
+
+# Authentication and Security
+
+ThinkR implements foundational authentication and authorisation mechanisms.
+
+Current security features include:
+
+* Password hashing using scrypt.
+* Cryptographically random session token generation.
+* SHA-256 hashing of session tokens before database storage.
+* Session expiration.
+* Role-based access control.
+* Ownership verification for protected operations.
+* Controlled application state transitions.
+* Restricted visibility of user contact information.
+
+### Security Limitations
+
+The current implementation is an evolving foundation and should not be interpreted as a security certification.
+
+### Further hardening areas include:
+
+* Email verification.
+* Password recovery.
+* Organisation verification.
+* Distributed rate limiting.
+* More comprehensive security testing.
+* Operational monitoring and logging.
+* Additional privacy and data-retention controls.
+
+⸻
+
+# Deployment
+
+ThinkR supports deployment using Docker and Render.
+
+The multi-stage Docker build:
+
+1. Uses Node.js to build the React frontend.
+2. Generates the frontend production bundle.
+3. Installs Python backend dependencies.
+4. Packages the frontend bundle with the FastAPI application.
+5. Starts the application using Uvicorn.
+
+The FastAPI application serves the built frontend, allowing both the frontend and backend to operate through a single deployed service.
+
+# Production Environment Variables
+
+Variable	Description
+DATABASE_URL	PostgreSQL connection string
+CLOUDFLARE_ACCOUNT_ID	Cloudflare account identifier
+CLOUDFLARE_API_TOKEN	Cloudflare API token
+SEED_DEMO	Controls demonstration data seeding
+
+Important: Demo accounts use publicly known demonstration credentials. Do not use them for real personal or organisational information. Set SEED_DEMO=0 before initialising a production database if demonstration data is not required.
+
+⸻
+
+# Current Limitations
+
+ThinkR is under active development. The current implementation has several limitations:
+
+* Matching weights are fixed rather than dynamically learned.
+* Matching scores are heuristic rather than calibrated probabilities.
+* Confidentiality screening cannot guarantee complete redaction.
+* Engagement notes are not a real-time messaging system.
+* Organisation verification is not implemented.
+* Email verification and password recovery are not implemented.
+* Rate limiting is in-memory and is not designed for coordinated multi-instance deployment.
+* Matching quality has not yet been established through a comprehensive independent evaluation.
+
+These limitations represent opportunities for further development.
+
+⸻
+
+# Future Development
+
+## Potential development directions include:
+
+* Adaptive matching weights based on opportunity characteristics.
+* Improved semantic matching and explainability.
+* Matching evaluation using Precision@K, Recall@K, and NDCG.
+* Real-time messaging and notifications.
+* Verified institutional and corporate profiles.
+* Improved confidentiality detection.
+* Advanced opportunity analytics.
+* More robust authentication and security infrastructure.
+* Expanded collaboration and research workflows.
+
+⸻
+
+# Contributing
+
+Contributions, suggestions, and technical discussions are welcome.
+
+To contribute:
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Implement and test your changes.
+4. Commit your work with descriptive commit messages.
+5. Submit a pull request explaining the proposed changes.
+
+Please do not commit credentials, personal information, or production data.
+
+⸻
+
+# License
+
+ThinkR is licensed under the Apache License, Version 2.0.
+
+You may obtain a copy of the license in the LICENSE file or at:
+
+https://www.apache.org/licenses/LICENSE-2.0
+
+This license permits use, modification, distribution, and commercial use subject to its terms and conditions.
+
+⸻
+
+# Acknowledgements
+
+ThinkR is built using open-source technologies and AI infrastructure, including:
+
+* React
+* FastAPI
+* Python
+* PostgreSQL
+* Cloudflare Workers AI
+* Ollama
+* The wider open-source Python and JavaScript ecosystems
+
+⸻
+
+<p align="center">
+  <strong>ThinkR</strong><br/>
+  <em>Where skills meet opportunities, and ideas become collaborations.</em>
+</p>
